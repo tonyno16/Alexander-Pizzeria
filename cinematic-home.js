@@ -45,17 +45,20 @@
   const bookingTitle = $('#booking-dialog-title');
   const bookingNote = $('#booking-dialog-note');
   const bookingLinks = [...booking.querySelectorAll('[data-destination]')];
-  function openBooking(menu = false) {
-    bookingTitle.textContent = menu ? 'Il menu del tuo Alexander.' : 'Dove ci vediamo stasera?';
-    bookingNote.textContent = menu ? 'Scegli la sede per consultare il suo menu.' : 'Scegli la sede. Data, orario e persone si selezionano nel calendario del locale.';
+  function openBooking(mode = 'booking') {
+    const menu = mode === 'menu';
+    const takeaway = mode === 'takeaway';
+    bookingTitle.textContent = takeaway ? 'Da quale Alexander ritiri?' : menu ? 'Il menu del tuo Alexander.' : 'Dove ci vediamo stasera?';
+    bookingNote.textContent = takeaway ? 'Scegli la sede per ordinare d’asporto e ritirare nel locale.' : menu ? 'Scegli la sede per consultare il suo menu.' : 'Scegli la sede. Data, orario e persone si selezionano nel calendario del locale.';
     bookingLinks.forEach(link => {
-      link.href = menu ? link.dataset.menu : link.dataset.booking;
-      link.querySelector('small').textContent = menu ? 'Guarda il menu' : 'Scegli data e orario';
+      link.href = takeaway ? link.dataset.takeaway : menu ? link.dataset.menu : link.dataset.booking;
+      link.querySelector('small').textContent = takeaway ? 'Ordina d’asporto · ritiro nel locale' : menu ? 'Guarda il menu' : 'Scegli data e orario';
     });
     booking.showModal();
   }
-  document.querySelectorAll('[data-open-booking]').forEach(button => button.addEventListener('click', () => openBooking(false)));
-  document.querySelectorAll('[data-open-menu]').forEach(button => button.addEventListener('click', () => openBooking(true)));
+  document.querySelectorAll('[data-open-booking]').forEach(button => button.addEventListener('click', () => openBooking('booking')));
+  document.querySelectorAll('[data-open-menu]').forEach(button => button.addEventListener('click', () => openBooking('menu')));
+  document.querySelectorAll('[data-open-takeaway]').forEach(button => button.addEventListener('click', () => openBooking('takeaway')));
   document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
